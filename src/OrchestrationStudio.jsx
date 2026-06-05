@@ -170,9 +170,8 @@ export default function App() {
     { key: "intelligence", label: "Intelligence" },
   ];
 
-  // build the scope options: partner, each group, "all dealers" per group, each rooftop
+  // build the scope options: each group and its rooftops
   const scopeOptions = [];
-  scopeOptions.push(HIERARCHY.partner);
   HIERARCHY.groups.forEach((g) => {
     scopeOptions.push(g.name);
     g.rooftops.forEach((r) => scopeOptions.push("  " + r));
