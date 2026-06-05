@@ -57,7 +57,90 @@ const STATUS_COLOR = {
   Active: { c: "#0e8a72", b: "#e4f4f0" },
   Scheduled: { c: "#c47d12", b: "#fef3e2" },
   Completed: { c: "#6b7f91", b: "#f7f9fa" },
+  New: { c: "#1b2a6b", b: "#e8ecfb" },
 };
+
+/* ---- PER-DEALER DATA ----------------------------------------------------
+   Scope selection drives everything: each entry carries the dealer's base
+   population, its existing campaigns, and its offer list. Group/partner
+   scopes aggregate their rooftops. Keyed by the exact scope-selector label.
+   Offer lists are simplified from real dealer offer matrices (e.g. the
+   Georgetown Infiniti sheet): category · service · type · range.
+------------------------------------------------------------------------- */
+const OFFERS_INFINITI = [
+  { cat: "Oil", service: "Full Synthetic Oil Change", type: "$", min: 10, max: 20 },
+  { cat: "Oil", service: "Oil Change", type: "%", min: 10, max: 20 },
+  { cat: "Tires", service: "Tire Rotation & Balance", type: "fixed", lo: 19.99, hi: 29.99 },
+  { cat: "Brakes", service: "Brake Pad Replacement", type: "$", min: 25, max: 50 },
+  { cat: "Brakes", service: "Brake Pads/Rotors", type: "$", min: 50, max: 100 },
+  { cat: "Fluid", service: "Any Fluid Exchange", type: "$", min: 20, max: 50 },
+  { cat: "Fluid", service: "Coolant Flush", type: "fixed", lo: 129, hi: 139 },
+  { cat: "Interval", service: "Factory Scheduled Service", type: "%", min: 10, max: 20 },
+  { cat: "Interval", service: "Multi-Point Inspection", type: "comp" },
+  { cat: "Alignment", service: "Wheel Alignment", type: "$", min: 15, max: 25 },
+  { cat: "Major", service: "Powertrain Package", type: "$", min: 40, max: 60 },
+  { cat: "General", service: "Any Needed Repair", type: "%", min: 10, max: 20 },
+];
+const OFFERS_HONDA = [
+  { cat: "Oil", service: "Oil Change", type: "$", min: 10, max: 30 },
+  { cat: "Tires", service: "Tire Rotation", type: "$", min: 5, max: 20 },
+  { cat: "Brakes", service: "Brake Service", type: "%", min: 10, max: 25 },
+  { cat: "Alignment", service: "Wheel Alignment", type: "$", min: 20, max: 50 },
+  { cat: "Interval", service: "Major Service", type: "%", min: 10, max: 20 },
+  { cat: "Interval", service: "Multi-Point Inspection", type: "comp" },
+  { cat: "Fluid", service: "Fluid Exchange", type: "$", min: 15, max: 40 },
+  { cat: "Major", service: "Battery Service", type: "fixed", lo: 129, hi: 129 },
+];
+const OFFERS_BMW = [
+  { cat: "Oil", service: "Synthetic Oil Service", type: "$", min: 20, max: 45 },
+  { cat: "Brakes", service: "Brake Service", type: "%", min: 12, max: 28 },
+  { cat: "Interval", service: "Inspection I/II", type: "%", min: 10, max: 18 },
+  { cat: "Interval", service: "Multi-Point Inspection", type: "comp" },
+  { cat: "Tires", service: "Tire Replacement", type: "bundle" },
+  { cat: "Major", service: "Cooling System Service", type: "fixed", lo: 189, hi: 219 },
+];
+
+const DEALER_DATA = {
+  "PDS Automotive (Partner)": { base: 19400, offers: OFFERS_INFINITI, campaigns: [
+    { name: "Service Interval — Spring", type: "Service Interval", status: "Active", channels: ["Email", "SMS"], start: "May 1", end: "Jun 30", rooftops: 8, group: "Flow Auto Group" },
+    { name: "Reactivation Q2", type: "Reactivation", status: "Scheduled", channels: ["Email", "SMS"], start: "Jun 15", end: "Aug 15", rooftops: 11, group: "Motorworks Group" },
+    { name: "Trade-In Equity Pulse", type: "Trade-In", status: "Active", channels: ["Email"], start: "Apr 20", end: "Jul 20", rooftops: 6, group: "Flow Auto Group" },
+    { name: "Enhanced Declines Follow-up", type: "Enhanced Declines", status: "Active", channels: ["Email"], start: "May 12", end: "Jul 12", rooftops: 5, group: "Flow Auto Group" },
+    { name: "End of Warranty — H1", type: "End of Warranty", status: "Completed", channels: ["Email", "SMS"], start: "Feb 1", end: "Apr 30", rooftops: 4, group: "Motorworks Group" },
+    { name: "OEM Retention — Honda", type: "OEM Retention", status: "Active", channels: ["Email"], start: "Mar 1", end: "Dec 31", rooftops: 3, group: "Flow Auto Group" },
+  ]},
+  "Flow Auto Group": { base: 8400, offers: OFFERS_HONDA, campaigns: [
+    { name: "Service Interval — Spring", type: "Service Interval", status: "Active", channels: ["Email", "SMS"], start: "May 1", end: "Jun 30", rooftops: 8, group: "Flow Auto Group" },
+    { name: "Enhanced Declines Follow-up", type: "Enhanced Declines", status: "Active", channels: ["Email"], start: "May 12", end: "Jul 12", rooftops: 5, group: "Flow Auto Group" },
+    { name: "Trade-In Equity Pulse", type: "Trade-In", status: "Active", channels: ["Email"], start: "Apr 20", end: "Jul 20", rooftops: 6, group: "Flow Auto Group" },
+    { name: "OEM Retention — Honda", type: "OEM Retention", status: "Active", channels: ["Email"], start: "Mar 1", end: "Dec 31", rooftops: 3, group: "Flow Auto Group" },
+  ]},
+  "Flow Honda — Winston": { base: 3100, offers: OFFERS_HONDA, campaigns: [
+    { name: "Service Interval — Spring", type: "Service Interval", status: "Active", channels: ["Email", "SMS"], start: "May 1", end: "Jun 30", rooftops: 1, group: "Flow Auto Group" },
+    { name: "Enhanced Declines Follow-up", type: "Enhanced Declines", status: "Active", channels: ["Email"], start: "May 12", end: "Jul 12", rooftops: 1, group: "Flow Auto Group" },
+  ]},
+  "Flow Mazda — Greensboro": { base: 2200, offers: OFFERS_HONDA, campaigns: [
+    { name: "Trade-In Equity Pulse", type: "Trade-In", status: "Active", channels: ["Email"], start: "Apr 20", end: "Jul 20", rooftops: 1, group: "Flow Auto Group" },
+    { name: "Service Interval — Spring", type: "Service Interval", status: "Active", channels: ["Email"], start: "May 1", end: "Jun 30", rooftops: 1, group: "Flow Auto Group" },
+  ]},
+  "Flow VW — Burlington": { base: 1900, offers: OFFERS_HONDA, campaigns: [
+    { name: "OEM Retention — Honda", type: "OEM Retention", status: "Active", channels: ["Email"], start: "Mar 1", end: "Dec 31", rooftops: 1, group: "Flow Auto Group" },
+  ]},
+  "Motorworks Group": { base: 6800, offers: OFFERS_BMW, campaigns: [
+    { name: "Reactivation Q2", type: "Reactivation", status: "Scheduled", channels: ["Email", "SMS"], start: "Jun 15", end: "Aug 15", rooftops: 2, group: "Motorworks Group" },
+    { name: "End of Warranty — H1", type: "End of Warranty", status: "Completed", channels: ["Email", "SMS"], start: "Feb 1", end: "Apr 30", rooftops: 2, group: "Motorworks Group" },
+  ]},
+  "Motorworks BMW": { base: 4200, offers: OFFERS_BMW, campaigns: [
+    { name: "Reactivation Q2", type: "Reactivation", status: "Scheduled", channels: ["Email", "SMS"], start: "Jun 15", end: "Aug 15", rooftops: 1, group: "Motorworks Group" },
+  ]},
+  "Motorworks Mini": { base: 2600, offers: OFFERS_BMW, campaigns: [
+    { name: "End of Warranty — H1", type: "End of Warranty", status: "Completed", channels: ["Email", "SMS"], start: "Feb 1", end: "Apr 30", rooftops: 1, group: "Motorworks Group" },
+  ]},
+};
+
+function dealerData(scope) {
+  return DEALER_DATA[scope] || DEALER_DATA["Flow Auto Group"];
+}
 
 /* ============================================================================
    SHELL  (default export App)
@@ -67,6 +150,7 @@ export default function App() {
   const [scope, setScope] = useState("Flow Auto Group");
   const [period, setPeriod] = useState("June 2026");
   const [intelMode, setIntelMode] = useState("autopilot"); // autopilot | control
+  const [ledger, setLedger] = useState([]); // Control Room runs, shared with Dashboard
 
   useEffect(() => {
     const id = "drp-fonts";
@@ -82,6 +166,7 @@ export default function App() {
     { key: "dashboard", label: "Dashboard" },
     { key: "campaigns", label: "Campaigns" },
     { key: "milestones", label: "Milestones" },
+    { key: "offers", label: "Offers" },
     { key: "intelligence", label: "Intelligence" },
   ];
 
@@ -147,10 +232,11 @@ export default function App() {
 
       {/* ---- CONTENT SLOT ---- */}
       <div style={{ padding: tab === "intelligence" ? "20px" : "24px 26px 40px" }}>
-        {tab === "dashboard" && <DashboardTab scope={scope} period={period} setPeriod={setPeriod} setTab={setTab} />}
-        {tab === "campaigns" && <CampaignsTab scope={scope} />}
+        {tab === "dashboard" && <DashboardTab scope={scope} period={period} setPeriod={setPeriod} setTab={setTab} ledger={ledger} setIntelMode={setIntelMode} />}
+        {tab === "campaigns" && <CampaignsTab scope={scope} ledger={ledger} />}
         {tab === "milestones" && <MilestonesTab />}
-        {tab === "intelligence" && <IntelligenceTab mode={intelMode} setMode={setIntelMode} />}
+        {tab === "offers" && <OffersTab scope={scope} />}
+        {tab === "intelligence" && <IntelligenceTab mode={intelMode} setMode={setIntelMode} scope={scope} ledger={ledger} setLedger={setLedger} />}
       </div>
     </div>
   );
@@ -162,7 +248,7 @@ export default function App() {
    Control Room (the operator sets levers, runs the month, measures lift).
    Framing: "the engine runs itself; you take control when it matters."
    ============================================================================ */
-function IntelligenceTab({ mode, setMode }) {
+function IntelligenceTab({ mode, setMode, scope, ledger, setLedger }) {
   const modes = [
     { key: "autopilot", label: "Autopilot",
       tag: "the engine decides",
@@ -205,7 +291,7 @@ function IntelligenceTab({ mode, setMode }) {
 
       {/* the engine surface */}
       <div style={{ borderRadius: 12 }}>
-        {mode === "autopilot" ? <DealerEngineAuto /> : <OrchestrationStudio />}
+        {mode === "autopilot" ? <DealerEngineAuto scope={scope} /> : <OrchestrationStudio scope={scope} ledger={ledger} setLedger={setLedger} />}
       </div>
     </div>
   );
@@ -214,19 +300,29 @@ function IntelligenceTab({ mode, setMode }) {
 /* ============================================================================
    STUB TAB — DASHBOARD
    ============================================================================ */
-function DashboardTab({ scope, period, setPeriod, setTab }) {
-  const active = STUB_CAMPAIGNS.filter((c) => c.status === "Active").length;
-  const scheduled = STUB_CAMPAIGNS.filter((c) => c.status === "Scheduled").length;
-  const completed = STUB_CAMPAIGNS.filter((c) => c.status === "Completed").length;
+function DashboardTab({ scope, period, setPeriod, setTab, ledger = [], setIntelMode }) {
+  const dd = dealerData(scope);
+  // Control Room runs for THIS scope become "new this month" campaigns
+  const newRuns = ledger.filter((r) => r.scope && r.scope.trim() === scope.trim());
+  const allCampaigns = [...newRuns.map((r) => ({ name: r.name, type: r.name, status: "New", isNew: true })), ...dd.campaigns];
+
+  const active = dd.campaigns.filter((c) => c.status === "Active").length;
+  const scheduled = dd.campaigns.filter((c) => c.status === "Scheduled").length;
+  const completed = dd.campaigns.filter((c) => c.status === "Completed").length;
+  const rooftopCount = (DEALER_DATA[scope] && scope.includes("—")) ? 1
+    : scope.includes("Group") ? (HIERARCHY.groups.find((g) => g.name === scope)?.rooftops.length || 0)
+    : scope.includes("Partner") ? HIERARCHY.groups.reduce((a, g) => a + g.rooftops.length, 0) : 1;
+
   const byType = {};
-  STUB_CAMPAIGNS.forEach((c) => { byType[c.type] = (byType[c.type] || 0) + 1; });
+  allCampaigns.forEach((c) => { byType[c.type] = (byType[c.type] || 0) + 1; });
+  const maxByType = Math.max(1, ...Object.values(byType));
 
   return (
     <div>
       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 18 }}>
         <div>
           <div style={{ fontSize: 20, fontWeight: 600, color: D.navy }}>Campaign dashboard</div>
-          <div style={{ fontSize: 13, color: D.inkLight, marginTop: 2 }}>{scope} · {period}</div>
+          <div style={{ fontSize: 13, color: D.inkLight, marginTop: 2 }}>{scope} · {period} · base {dd.base.toLocaleString()}</div>
         </div>
         <select value={period} onChange={(e) => setPeriod(e.target.value)} style={{ fontFamily: Dsans, fontSize: 13,
           color: D.ink, border: `1px solid ${D.border}`, borderRadius: 6, padding: "6px 10px", background: D.white, cursor: "pointer" }}>
@@ -240,7 +336,7 @@ function DashboardTab({ scope, period, setPeriod, setTab }) {
           { label: "Active", value: active, color: D.teal },
           { label: "Scheduled", value: scheduled, color: D.amber },
           { label: "Completed", value: completed, color: D.inkLight },
-          { label: "Total rooftops", value: 19, color: D.navy },
+          { label: "Rooftops", value: rooftopCount, color: D.navy },
         ].map((s) => (
           <div key={s.label} style={{ border: `1px solid ${D.border}`, borderRadius: 8, padding: "14px 16px", background: D.white }}>
             <div style={{ fontFamily: Dmono, fontSize: 10, textTransform: "uppercase", letterSpacing: "0.1em", color: D.inkFaint, marginBottom: 6 }}>{s.label}</div>
@@ -254,15 +350,22 @@ function DashboardTab({ scope, period, setPeriod, setTab }) {
         <div style={{ border: `1px solid ${D.border}`, borderRadius: 8, background: D.white, overflow: "hidden" }}>
           <div style={{ padding: "10px 16px", borderBottom: `1px solid ${D.border}`, fontSize: 13, fontWeight: 600, color: D.navy }}>Campaigns by type</div>
           <div style={{ padding: "8px 16px 14px" }}>
-            {Object.entries(byType).map(([t, n]) => (
-              <div key={t} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 0" }}>
-                <span style={{ fontSize: 13, color: D.ink, minWidth: 150 }}>{t}</span>
-                <div style={{ flex: 1, height: 7, background: D.surface, borderRadius: 5, overflow: "hidden" }}>
-                  <div style={{ width: `${n * 22}%`, height: "100%", background: D.tealMid }} />
+            {Object.entries(byType).map(([t, n]) => {
+              const isNewType = newRuns.some((r) => r.name === t);
+              return (
+                <div key={t} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 0" }}>
+                  <span style={{ fontSize: 13, color: D.ink, minWidth: 150, display: "flex", alignItems: "center", gap: 6 }}>
+                    {t}
+                    {isNewType && <span style={{ fontFamily: Dmono, fontSize: 8.5, color: D.navy, background: "#e8ecfb",
+                      borderRadius: 3, padding: "1px 5px", letterSpacing: "0.04em" }}>NEW</span>}
+                  </span>
+                  <div style={{ flex: 1, height: 7, background: D.surface, borderRadius: 5, overflow: "hidden" }}>
+                    <div style={{ width: `${(n / maxByType) * 100}%`, height: "100%", background: isNewType ? D.navy : D.tealMid }} />
+                  </div>
+                  <span style={{ fontFamily: Dmono, fontSize: 12, color: D.inkMid, minWidth: 16 }}>{n}</span>
                 </div>
-                <span style={{ fontFamily: Dmono, fontSize: 12, color: D.inkMid, minWidth: 16 }}>{n}</span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
@@ -284,8 +387,15 @@ function DashboardTab({ scope, period, setPeriod, setTab }) {
         </div>
       </div>
 
-      <div style={{ marginTop: 18, fontSize: 12, color: D.inkLight, fontStyle: "italic" }}>
-        Looking to act on these numbers? <span onClick={() => setTab("orchestration")} style={{ color: D.teal, cursor: "pointer", fontWeight: 500 }}>Open Orchestration →</span>
+      {newRuns.length > 0 && (
+        <div style={{ marginTop: 16, background: "#e8ecfb", border: `1px solid #c2cdf0`, borderRadius: 8, padding: "10px 14px",
+          fontSize: 12.5, color: D.navy }}>
+          ✦ {newRuns.length} campaign{newRuns.length > 1 ? "s" : ""} launched this month from Control Room — now reflected above.
+        </div>
+      )}
+
+      <div style={{ marginTop: 16, fontSize: 12, color: D.inkLight, fontStyle: "italic" }}>
+        Looking to act on these numbers? <span onClick={() => { setTab("intelligence"); setIntelMode && setIntelMode("control"); }} style={{ color: D.teal, cursor: "pointer", fontWeight: 500 }}>Open Control Room →</span>
       </div>
     </div>
   );
@@ -294,10 +404,17 @@ function DashboardTab({ scope, period, setPeriod, setTab }) {
 /* ============================================================================
    STUB TAB — CAMPAIGNS
    ============================================================================ */
-function CampaignsTab({ scope }) {
+function CampaignsTab({ scope, ledger = [] }) {
   const [q, setQ] = useState("");
   const [statusF, setStatusF] = useState("All");
-  const rows = STUB_CAMPAIGNS.filter((c) =>
+  const dd = dealerData(scope);
+  const newRuns = ledger
+    .filter((r) => r.scope && r.scope.trim() === scope.trim())
+    .map((r) => ({ name: r.name, type: r.name, status: "New", isNew: true,
+      channels: r.channels || ["Email", "SMS"], start: r.start || "Jun", end: r.end || "Jul",
+      group: scope, rooftops: 1 }));
+  const all = [...newRuns, ...dd.campaigns];
+  const rows = all.filter((c) =>
     (statusF === "All" || c.status === statusF) &&
     (q === "" || c.name.toLowerCase().includes(q.toLowerCase())));
 
@@ -312,7 +429,7 @@ function CampaignsTab({ scope }) {
             borderRadius: 6, padding: "7px 12px", background: D.white }} />
         <select value={statusF} onChange={(e) => setStatusF(e.target.value)} style={{ fontFamily: Dsans, fontSize: 13,
           color: D.ink, border: `1px solid ${D.border}`, borderRadius: 6, padding: "7px 10px", background: D.white, cursor: "pointer" }}>
-          {["All", "Active", "Scheduled", "Completed"].map((s) => <option key={s}>{s}</option>)}
+          {["All", "Active", "Scheduled", "Completed", "New"].map((s) => <option key={s}>{s}</option>)}
         </select>
       </div>
 
@@ -323,13 +440,18 @@ function CampaignsTab({ scope }) {
           <div>Campaign</div><div>Type</div><div>Channels</div><div>Dates</div><div>Status</div>
         </div>
         {rows.map((c, i) => {
-          const sc = STATUS_COLOR[c.status];
+          const sc = STATUS_COLOR[c.status] || STATUS_COLOR.Active;
           return (
             <div key={i} style={{ display: "grid", gridTemplateColumns: "2fr 1.3fr 1fr 1fr 0.8fr", gap: 10,
-              padding: "11px 16px", borderBottom: i < rows.length - 1 ? `1px solid ${D.border}` : "none", alignItems: "center" }}>
+              padding: "11px 16px", borderBottom: i < rows.length - 1 ? `1px solid ${D.border}` : "none", alignItems: "center",
+              background: c.isNew ? "#f4f6fe" : "transparent" }}>
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 500, color: D.navy }}>{c.name}</div>
-                <div style={{ fontSize: 11, color: D.inkLight }}>{c.group} · {c.rooftops} rooftops</div>
+                <div style={{ fontSize: 13.5, fontWeight: 500, color: D.navy, display: "flex", alignItems: "center", gap: 6 }}>
+                  {c.name}
+                  {c.isNew && <span style={{ fontFamily: Dmono, fontSize: 8.5, color: D.navy, background: "#e8ecfb",
+                    borderRadius: 3, padding: "1px 5px", letterSpacing: "0.04em" }}>NEW</span>}
+                </div>
+                <div style={{ fontSize: 11, color: D.inkLight }}>{c.group} · {c.rooftops} rooftop{c.rooftops > 1 ? "s" : ""}</div>
               </div>
               <div style={{ fontSize: 13, color: D.inkMid }}>{c.type}</div>
               <div style={{ display: "flex", gap: 4 }}>
@@ -410,6 +532,62 @@ function MilestonesTab() {
   );
 }
 
+/* ============================================================================
+   STUB TAB — OFFERS (offer configuration, per dealer)
+   Simplified from real dealer offer matrices (e.g. Georgetown Infiniti):
+   grouped by category, each offer with its discount type and range.
+   ============================================================================ */
+function OffersTab({ scope }) {
+  const dd = dealerData(scope);
+  const offers = dd.offers || [];
+  // group by category
+  const byCat = {};
+  offers.forEach((o) => { (byCat[o.cat] = byCat[o.cat] || []).push(o); });
+
+  const typeLabel = (o) => {
+    if (o.type === "%") return `${o.min}–${o.max}% off`;
+    if (o.type === "$") return `$${o.min}–$${o.max} off`;
+    if (o.type === "fixed") return o.lo === o.hi ? `$${o.lo} fixed` : `$${o.lo}–$${o.hi} fixed`;
+    if (o.type === "comp") return "Complimentary";
+    if (o.type === "bundle") return "Bundle";
+    return "—";
+  };
+  const typeColor = (t) => t === "comp" ? D.teal : t === "%" ? D.amber : t === "bundle" ? D.navy : D.inkMid;
+
+  return (
+    <div>
+      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 4 }}>
+        <div style={{ fontSize: 20, fontWeight: 600, color: D.navy }}>Offer configuration</div>
+        <span style={{ fontFamily: Dmono, fontSize: 11, color: D.inkLight }}>{offers.length} active offers</span>
+      </div>
+      <div style={{ fontSize: 13, color: D.inkLight, marginBottom: 16 }}>
+        {scope} · the offer matrix the engine draws from when it matches a customer to a deal
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+        {Object.entries(byCat).map(([cat, list]) => (
+          <div key={cat} style={{ border: `1px solid ${D.border}`, borderRadius: 8, background: D.white, overflow: "hidden" }}>
+            <div style={{ padding: "8px 14px", borderBottom: `1px solid ${D.border}`, background: D.surface,
+              fontFamily: Dmono, fontSize: 10.5, letterSpacing: "0.08em", textTransform: "uppercase", color: D.teal }}>{cat}</div>
+            {list.map((o, i) => (
+              <div key={i} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10,
+                padding: "10px 14px", borderBottom: i < list.length - 1 ? `1px solid ${D.border}` : "none" }}>
+                <span style={{ fontSize: 13, color: D.ink }}>{o.service}</span>
+                <span style={{ fontFamily: Dmono, fontSize: 11.5, color: typeColor(o.type), whiteSpace: "nowrap" }}>{typeLabel(o)}</span>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <div style={{ marginTop: 16, background: D.surface, border: `1px solid ${D.border}`, borderRadius: 8,
+        padding: "10px 14px", fontSize: 12, color: D.inkLight, fontStyle: "italic" }}>
+        In v1 this is the read-only view of the dealer's configured offers. The offer-generosity posture in Control Room
+        moves the discount within each offer's allowed range — it never invents an offer outside this matrix.
+      </div>
+    </div>
+  );
+}
 
 /* ============================================================================
    CAMPAIGN ORCHESTRATION STUDIO  —  v3 (observable-only / hold-out model)
@@ -626,12 +804,12 @@ function targetingT(cKey, levers) {
   return Math.max(0, Math.min(1, t));
 }
 
-function computeOutcome(cKey, posture, levers) {
+function computeOutcome(cKey, posture, levers, scaleFactor = 1) {
   const c = CAMPAIGNS[cKey];
   const t = targetingT(cKey, levers);
   const g = POSTURE_G[posture];
 
-  const reach = Math.round(c.baseline * (1 - c.reachPenalty * t));
+  const reach = Math.round(c.baseline * scaleFactor * (1 - c.reachPenalty * t));
   const contactedRate = c.contactBase + c.targetGap * t + c.offerNudge * g;
   const holdoutRate = c.holdoutRate + c.offerAnyway * g;          // generosity lifts would-haves too
   const totalVisits = Math.round(reach * contactedRate);
@@ -641,7 +819,7 @@ function computeOutcome(cKey, posture, levers) {
   const attribRevenue = incremental * c.dpr;
 
   return { t, g, reach, contactedRate, holdoutRate, totalVisits, wouldHaveAnyway,
-    incremental, lift, dpr: c.dpr, attribRevenue };
+    incremental, lift, dpr: c.dpr, attribRevenue, scaleFactor };
 }
 
 /* targeting curve (hero): incremental visits peak interior; reach falls; lift rises */
@@ -794,7 +972,7 @@ function TargetingCurve({ campaignKey, posture, currentT }) {
 /* ============================================================================
    MAIN
    ============================================================================ */
-function OrchestrationStudio() {
+function OrchestrationStudio({ scope = "Flow Auto Group", ledger, setLedger }) {
   const [view, setView] = useState("run");
   const [stage, setStage] = useState(0);
   const [picked, setPicked] = useState(null);
@@ -802,11 +980,11 @@ function OrchestrationStudio() {
     const o = {}; CAMPAIGN_ORDER.forEach((k) => (o[k] = "moderate")); return o;
   });
   const [leverState, setLeverState] = useState({});
-  const [ledger, setLedger] = useState([]);
   const [expanded, setExpanded] = useState(null);
   const [runDay, setRunDay] = useState(0);
   const [outcome, setOutcome] = useState(null);
   const REC_THRESHOLD = 5;
+  const scopeBase = dealerData(scope).base;
 
   useEffect(() => {
     const id = "orch-fonts";
@@ -830,7 +1008,7 @@ function OrchestrationStudio() {
       day += 1; setRunDay(day);
       if (day >= 30) {
         clearInterval(iv);
-        const oc = computeOutcome(picked, postures[picked], curLevers());
+        const oc = computeOutcome(picked, postures[picked], curLevers(), scopeBase / 8400);
         setTimeout(() => { setOutcome(oc); setStage(3); }, RESULT_DELAY_MS);
       }
     }, RUN_TICK_MS);
@@ -855,6 +1033,9 @@ function OrchestrationStudio() {
       posture: postures[picked],
       reach: outcome.reach, totalVisits: outcome.totalVisits, incremental: outcome.incremental,
       lift: outcome.lift, dpr: outcome.dpr, attribRevenue: outcome.attribRevenue,
+      // tags so the Dashboard / Campaigns tabs can surface this run as "new this month"
+      scope, type: c.name, status: "New", isNew: true,
+      channels: ["Email", "SMS"], start: "Jun", end: "Jul",
     };
     setLedger((l) => [row, ...l]);
     setPicked(null); setOutcome(null); setStage(0);
@@ -884,12 +1065,12 @@ function OrchestrationStudio() {
       </div>
 
       <div style={{ fontFamily: mono, fontSize: 11, color: C.wire, marginBottom: 18 }}>
-        Dealer 21 · base {BASE_POP.toLocaleString()} customers
+        {scope.trim()} · base {scopeBase.toLocaleString()} customers
       </div>
 
       {view === "run" ? (
         <RunFlow {...{ stage, picked, postures, setPosture, curLevers, setLever, pick,
-          commitAndRun, recordAndReset, runDay, outcome, guardrailTrip }} />
+          commitAndRun, recordAndReset, runDay, outcome, guardrailTrip, scale: scopeBase / 8400 }} />
       ) : (
         <LedgerView ledger={ledger} expanded={expanded} setExpanded={setExpanded} threshold={REC_THRESHOLD} />
       )}
@@ -902,16 +1083,16 @@ function OrchestrationStudio() {
    ============================================================================ */
 function RunFlow(props) {
   const { stage, picked, postures, setPosture, curLevers, setLever, pick,
-    commitAndRun, recordAndReset, runDay, outcome, guardrailTrip } = props;
+    commitAndRun, recordAndReset, runDay, outcome, guardrailTrip, scale = 1 } = props;
   return (
     <div>
       <StageRail stage={stage} />
       {stage === 0 && <PickStage onPick={pick} />}
       {stage === 1 && picked && (
         <LeverStage campaignKey={picked} posture={postures[picked]} setPosture={setPosture}
-          levers={curLevers()} setLever={setLever} onCommit={commitAndRun} guardrailTrip={guardrailTrip} />
+          levers={curLevers()} setLever={setLever} onCommit={commitAndRun} guardrailTrip={guardrailTrip} scale={scale} />
       )}
-      {stage === 2 && picked && <RunStage campaignKey={picked} runDay={runDay} levers={curLevers()} posture={postures[picked]} />}
+      {stage === 2 && picked && <RunStage campaignKey={picked} runDay={runDay} levers={curLevers()} posture={postures[picked]} scale={scale} />}
       {stage === 3 && picked && outcome && (
         <ResultStage campaignKey={picked} posture={postures[picked]} levers={curLevers()} outcome={outcome} onRecord={recordAndReset} />
       )}
@@ -954,10 +1135,10 @@ function PickStage({ onPick }) {
   );
 }
 
-function LeverStage({ campaignKey, posture, setPosture, levers, setLever, onCommit, guardrailTrip }) {
+function LeverStage({ campaignKey, posture, setPosture, levers, setLever, onCommit, guardrailTrip, scale = 1 }) {
   const c = CAMPAIGNS[campaignKey];
-  const proj = computeOutcome(campaignKey, posture, levers);
-  const reachDelta = proj.reach - c.baseline;
+  const proj = computeOutcome(campaignKey, posture, levers, scale);
+  const reachDelta = proj.reach - Math.round(c.baseline * scale);
   return (
     <div style={{ border: `1px solid ${C.navy}`, borderRadius: 12, overflow: "hidden" }}>
       <div style={{ background: C.navy, padding: "8px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -1031,9 +1212,9 @@ function ProjCell({ label, value, sub, subColor, solid }) {
   );
 }
 
-function RunStage({ campaignKey, runDay, levers, posture }) {
+function RunStage({ campaignKey, runDay, levers, posture, scale = 1 }) {
   const c = CAMPAIGNS[campaignKey];
-  const proj = computeOutcome(campaignKey, posture, levers);
+  const proj = computeOutcome(campaignKey, posture, levers, scale);
   const pct = Math.round((runDay / 30) * 100);
   const sent = Math.round(proj.reach * Math.min(1, runDay / 12));
   return (
@@ -1412,7 +1593,7 @@ function useCompute(run, ms = CINEMATIC_MS, onDone) {
 }
 
 // =====================================================================
-function DealerEngineAuto() {
+function DealerEngineAuto({ scope = "Flow Auto Group" }) {
   const [sel, setSel] = useState(null); // customer id
   const [mode, setMode] = useState("pick"); // pick | score | segment | offer | channel | done
   const [aggr, setAggr] = useState("mild");
@@ -1447,8 +1628,8 @@ function DealerEngineAuto() {
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12, marginBottom: 18 }}>
           <div>
             <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
-              <h1 style={{ fontSize: 22, fontWeight: 800, color: CE.navy, margin: 0, letterSpacing: "-.02em" }}>Intelligence Value Chain</h1>
-              <span style={{ fontSize: 11, fontWeight: 800, color: CE.teal, letterSpacing: ".14em" }}>INMAR AUTOMOTIVE · DEALER 21</span>
+              <h1 style={{ fontSize: 22, fontWeight: 800, color: CE.navy, margin: 0, letterSpacing: "-.02em" }}>Autopilot</h1>
+              <span style={{ fontSize: 11, fontWeight: 800, color: CE.teal, letterSpacing: ".14em" }}>INMAR AUTOMOTIVE · {scope.trim().toUpperCase()}</span>
             </div>
             <p style={{ color: CE.muted, fontSize: 13, margin: "5px 0 0" }}>Pick a customer. The engine discovers who they are, what campaign they qualify for, and the offer that fits.</p>
           </div>
